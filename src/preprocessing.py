@@ -5,12 +5,19 @@ Text preprocessing module for the Phishing Email Detection System.
 Handles cleaning, tokenization, stopword removal, and lemmatization.
 """
 
+import os
 import re
 import string
 import nltk
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from nltk.tokenize import word_tokenize
+
+
+# Support serverless environments (e.g. Vercel, AWS Lambda)
+_nltk_data_dir = os.environ.get("NLTK_DATA", "/tmp/nltk_data" if os.name != "nt" else None)
+if _nltk_data_dir and _nltk_data_dir not in nltk.data.path:
+    nltk.data.path.append(_nltk_data_dir)
 
 
 def download_nltk_resources():
@@ -27,7 +34,11 @@ def download_nltk_resources():
             nltk.data.find(path)
         except LookupError:
             try:
-                nltk.download(name, quiet=True)
+                if _nltk_data_dir:
+                    os.makedirs(_nltk_data_dir, exist_ok=True)
+                    nltk.download(name, download_dir=_nltk_data_dir, quiet=True)
+                else:
+                    nltk.download(name, quiet=True)
             except Exception:
                 pass
 
