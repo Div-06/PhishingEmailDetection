@@ -26,7 +26,10 @@ def download_nltk_resources():
         try:
             nltk.data.find(path)
         except LookupError:
-            nltk.download(name, quiet=True)
+            try:
+                nltk.download(name, quiet=True)
+            except Exception:
+                pass
 
 
 # Download on module import
@@ -107,8 +110,7 @@ class TextPreprocessor:
     def _remove_urls(text: str) -> str:
         """Replace URLs with empty string (URLs extracted separately)."""
         url_pattern = re.compile(
-            r"http[s]?://(?:[a-zA-Z]|[0-9]|[$\-_@.&+]|[!*\\(\\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+"
-            r"|www\.[^\s]+"
+            r"https?://[^\s<>\"']+|www\.[^\s<>\"']+"
         )
         return url_pattern.sub("", text)
 

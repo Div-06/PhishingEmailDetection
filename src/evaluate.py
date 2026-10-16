@@ -77,7 +77,10 @@ class ModelEvaluator:
     """
 
     def __init__(self, results: dict, y_test):
-        self.results = results
+        self.results = {
+            k: v for k, v in results.items()
+            if isinstance(v, dict) and "accuracy" in v and "y_pred" in v
+        }
         self.y_test = y_test
         self.class_names = ["Safe", "Phishing"]
 
@@ -100,9 +103,11 @@ class ModelEvaluator:
     def print_classification_reports(self):
         """Print classification report for every model."""
         for name, res in self.results.items():
-            print(f"\n{'─' * 40}")
+            if name.startswith("_") or name in ("results", "y_test"):
+                continue
+            print(f"\n{'-' * 40}")
             print(f"  {name}")
-            print(f"{'─' * 40}")
+            print(f"{'-' * 40}")
             print(classification_report(
                 self.y_test,
                 res["y_pred"],
@@ -306,6 +311,16 @@ if __name__ == "__main__":
         print("No training results found. Run src/train_model.py first.")
         sys.exit(1)
 
-    results = joblib.load(results_path)
-    # Load y_test from saved metadata (placeholder - regenerate if needed)
-    print("Results loaded. Re-run train_model.py for full evaluation.")
+    data = joblib.load(results_path)
+    if isinstance(data, dict):
+        y_test = data.get("y_test")
+        results = data.get("results", data)
+    else:
+        y_test = None
+        results = data
+
+    if y_test is not None:
+        evaluator = ModelEvaluator(results, y_test)
+        evaluator.run_all()
+    else:
+        print("Results loaded, but y_test ground truth not found in metadata. Re-run train_model.py for full evaluation.")

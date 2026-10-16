@@ -216,7 +216,14 @@ class PhishingModelTrainer:
             "feature_extractor": self.feature_extractor,
         }
         joblib.dump(bundle, MODEL_PATH)
-        joblib.dump(self.results, RESULTS_PATH)
+
+        # Save training results along with y_test ground truth
+        results_payload = {
+            **self.results,
+            "results": self.results,
+            "y_test": self.y_test,
+        }
+        joblib.dump(results_payload, RESULTS_PATH)
 
         print(f"[5/5] Saved model bundle -> {MODEL_PATH}")
 

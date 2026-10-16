@@ -26,6 +26,8 @@ Phishing Email Detection/
 │   └── feature_importance.png    # Top phishing indicators
 ├── templates/
 │   └── index.html                # Flask web UI (dark theme)
+├── tests/
+│   └── test_pipeline.py          # Unit & integration test suite
 ├── app.py                        # Flask web application
 ├── requirements.txt
 └── README.md
@@ -132,6 +134,16 @@ Features:
 - Paste any email text → instant prediction
 - Confidence bar animation
 - Feature breakdown panel (URL analysis, keyword detection, etc.)
+
+---
+
+### Step 5 — Run Automated Unit Tests
+
+```bash
+python -m unittest discover -s tests
+```
+
+Runs comprehensive tests covering text cleaning, URL extraction, handcrafted feature computation, classifier inference, and Flask HTTP endpoints.
 
 ---
 

@@ -79,8 +79,16 @@ class PhishingPredictor:
         X = self.scaler.transform(X)
 
         prediction = int(self.model.predict(X)[0])
-        proba = self.model.predict_proba(X)[0]
-        confidence = float(proba[prediction])
+        if hasattr(self.model, "predict_proba"):
+            proba = self.model.predict_proba(X)[0]
+            confidence = float(proba[prediction])
+        elif hasattr(self.model, "decision_function"):
+            import numpy as np
+            df = float(self.model.decision_function(X)[0])
+            prob_pos = float(1 / (1 + np.exp(-df)))
+            confidence = prob_pos if prediction == 1 else (1.0 - prob_pos)
+        else:
+            confidence = 1.0
 
         label = "Phishing" if prediction == 1 else "Safe"
         features = extract_handcrafted_features(email_text)

@@ -38,8 +38,7 @@ SUSPICIOUS_DOMAINS = [
 ]
 
 URL_PATTERN = re.compile(
-    r"http[s]?://(?:[a-zA-Z]|[0-9]|[$\-_@.&+]|[!*\\(\\),]|"
-    r"(?:%[0-9a-fA-F][0-9a-fA-F]))+|www\.[^\s]+"
+    r"https?://[^\s<>\"']+|www\.[^\s<>\"']+"
 )
 
 IP_PATTERN = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
@@ -50,8 +49,11 @@ IP_PATTERN = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 # ──────────────────────────────────────────────
 
 def extract_urls(text: str) -> list:
-    """Extract all URLs from email text."""
-    return URL_PATTERN.findall(text) if isinstance(text, str) else []
+    """Extract all URLs from email text, stripping trailing punctuation."""
+    if not isinstance(text, str):
+        return []
+    urls = URL_PATTERN.findall(text)
+    return [u.rstrip(".,;:!?)'\"") for u in urls]
 
 
 def count_urls(text: str) -> int:

@@ -62,7 +62,9 @@ def predict():
         }
     """
     try:
-        data = request.get_json(force=True)
+        data = request.get_json(silent=True)
+        if not data and request.form:
+            data = request.form
         if not data or "email_text" not in data:
             return jsonify({"error": "Missing 'email_text' field."}), 400
 

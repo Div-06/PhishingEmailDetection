@@ -793,11 +793,14 @@
         let valClass = 'num';
         let display = String(val);
 
+        const threatKeys = ['Urgent Keywords Found', 'Number of URLs', 'IP Address in URL', 'URL Shortener Detected', 'Dots in URLs', 'Suspicious Domain'];
         if (typeof val === 'boolean') {
           valClass = val ? 'flag-true' : 'flag-false';
           display = val ? 'Yes ⚠' : 'No ✓';
-        } else if (typeof val === 'number') {
+        } else if (threatKeys.includes(key)) {
           valClass = val > 0 ? 'flag-true' : 'num';
+        } else {
+          valClass = 'num';
         }
 
         item.innerHTML = `
